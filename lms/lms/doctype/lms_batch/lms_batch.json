@@ -138,6 +138,7 @@
    "default": "0",
    "description": "Students will be enrolled in a paid batch once they complete the payment",
    "fieldname": "paid_batch",
+   "permlevel": 3,
    "fieldtype": "Check",
    "label": "Paid Batch"
   },
@@ -213,6 +214,7 @@
   {
    "depends_on": "paid_batch",
    "fieldname": "amount",
+   "permlevel": 3,
    "fieldtype": "Currency",
    "label": "Amount",
    "mandatory_depends_on": "paid_batch"
@@ -220,6 +222,7 @@
   {
    "depends_on": "paid_batch",
    "fieldname": "currency",
+   "permlevel": 3,
    "fieldtype": "Link",
    "label": "Currency",
    "mandatory_depends_on": "paid_batch",
@@ -333,12 +336,14 @@
    "depends_on": "paid_batch",
    "description": "Learners billed in a country with a price below pay that price.",
    "fieldname": "enable_country_prices",
+   "permlevel": 3,
    "fieldtype": "Check",
    "label": "Subsidized Pricing"
   },
   {
    "depends_on": "enable_country_prices",
    "fieldname": "prices",
+   "permlevel": 3,
    "fieldtype": "Table",
    "label": "Country Prices",
    "options": "LMS Price"
@@ -484,7 +489,7 @@
    "link_fieldname": "payment_for_document"
   }
  ],
- "modified": "2026-12-10 12:00:00.000000",
+ "modified": "2026-12-22 22:43:00.000000",
  "modified_by": "sayali@frappe.io",
  "module": "LMS",
  "name": "LMS Batch",

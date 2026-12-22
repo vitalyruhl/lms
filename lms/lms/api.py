@@ -129,6 +129,8 @@ def hide_profile_nudge():
 
 @frappe.whitelist()
 def get_user_info():
+	from lms.lms.permissions import can_view_prices
+
 	if frappe.session.user == "Guest":
 		return None
 
@@ -153,6 +155,7 @@ def get_user_info():
 	user.hide_profile_nudge = cint(frappe.defaults.get_user_default("lms_hide_profile_nudge"))
 	user.is_instructor = "Course Creator" in user.roles
 	user.is_moderator = "Moderator" in user.roles
+	user.can_view_prices = can_view_prices(user.name)
 	user.is_evaluator = "Batch Evaluator" in user.roles
 	user.is_student = not user.is_instructor and not user.is_moderator and not user.is_evaluator
 	user.is_fc_site = is_fc_site()
@@ -337,6 +340,10 @@ def get_payment_field_meta():
 
 
 def verify_billing_access(doctype, name, billing_type):
+	from lms.lms.permissions import hide_sale_prices
+
+	if hide_sale_prices():
+		return False, _("Purchases are unavailable for this teaching account.")
 	access = True
 	message = ""
 

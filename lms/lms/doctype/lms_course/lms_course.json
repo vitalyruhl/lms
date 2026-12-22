@@ -216,6 +216,7 @@
   },
   {
    "fieldname": "currency",
+   "permlevel": 3,
    "fieldtype": "Link",
    "label": "Currency",
    "mandatory_depends_on": "eval: doc.paid_course || doc.paid_certificate",
@@ -224,11 +225,13 @@
   {
    "default": "0",
    "fieldname": "paid_course",
+   "permlevel": 3,
    "fieldtype": "Check",
    "label": "Paid Course"
   },
   {
    "fieldname": "course_price",
+   "permlevel": 3,
    "fieldtype": "Currency",
    "label": "Amount",
    "mandatory_depends_on": "eval: doc.paid_course || doc.paid_certificate"
@@ -242,12 +245,14 @@
    "depends_on": "eval: doc.paid_course || doc.paid_certificate",
    "description": "Learners billed in a country with a price below pay that price.",
    "fieldname": "enable_country_prices",
+   "permlevel": 3,
    "fieldtype": "Check",
    "label": "Subsidized Pricing"
   },
   {
    "depends_on": "enable_country_prices",
    "fieldname": "prices",
+   "permlevel": 3,
    "fieldtype": "Table",
    "label": "Country Prices",
    "options": "LMS Price"
@@ -320,6 +325,7 @@
    "default": "0",
    "depends_on": "eval: doc.enable_certification && !doc.paid_course",
    "fieldname": "paid_certificate",
+   "permlevel": 3,
    "fieldtype": "Check",
    "label": "Paid Certificate"
   },
@@ -551,7 +557,7 @@
   }
  ],
  "make_attachments_public": 1,
- "modified": "2026-12-15 11:27:49.380461",
+ "modified": "2026-12-22 22:43:00.000000",
  "modified_by": "sayali@frappe.io",
  "module": "LMS",
  "name": "LMS Course",

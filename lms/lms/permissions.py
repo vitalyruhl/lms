@@ -46,6 +46,23 @@ COURSE_RECORD_MEMBER_FIELDS = {
 
 
 LEARNING_ADMIN_ROLES = ("System Manager", "Moderator")
+PRICE_VIEWER = "LMS Price Viewer"
+TEACHING_ROLES = ("Course Creator", "Batch Evaluator")
+
+
+def can_view_prices(user: str | None = None) -> bool:
+	"""Financial fields only. A caller must separately authorize the requested record."""
+	user = user or frappe.session.user
+	roles = set(frappe.get_roles(user))
+	return user == "Administrator" or PRICE_VIEWER in roles or (
+		bool(roles.intersection(LEARNING_ADMIN_ROLES)) and roles.isdisjoint(TEACHING_ROLES)
+	)
+
+
+def hide_sale_prices(user: str | None = None) -> bool:
+	"""Keep ordinary buyer accounts and the public storefront independent of staff permissions."""
+	user = user or frappe.session.user
+	return not can_view_prices(user) and not set(frappe.get_roles(user)).isdisjoint(TEACHING_ROLES)
 
 
 def is_learning_admin(user: str | None = None) -> bool:

@@ -60,6 +60,15 @@ def create_lms_roles():
 	create_moderator_role()
 	create_evaluator_role()
 	create_lms_student_role()
+	ensure_price_viewer()
+
+
+def ensure_price_viewer():
+	"""Do not grant Desk access, document rights or automatic membership."""
+	from lms.lms.permissions import PRICE_VIEWER
+
+	if not frappe.db.exists("Role", PRICE_VIEWER):
+		frappe.get_doc({"doctype": "Role", "role_name": PRICE_VIEWER, "desk_access": 0}).insert()
 
 
 def create_course_creator_role():
@@ -231,7 +240,9 @@ def create_role(doctype, role, permlevel, write=0, create=0, read=1):
 
 
 def delete_lms_roles():
-	roles = ["Course Creator", "Moderator", "Batch Evaluator", "LMS Student"]
+	from lms.lms.permissions import PRICE_VIEWER
+
+	roles = ["Course Creator", "Moderator", "Batch Evaluator", "LMS Student", PRICE_VIEWER]
 	for role in roles:
 		if frappe.db.exists("Role", role):
 			frappe.db.delete("Has Role", {"role": role})

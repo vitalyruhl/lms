@@ -35,8 +35,9 @@ from lms.lms.dashboard.common import (
 	_lesson_assessment_results,
 	_month_ago,
 	_newest_first,
-	_payment_labels,
-	_payment_status,
+	_payment_cells,
+	_payment_fields,
+	_payment_header,
 	_percent,
 	_quiz_attempts,
 	_quiz_rows,
@@ -53,6 +54,7 @@ from lms.lms.dashboard.common import (
 	_weekly_counts,
 	_weekly_values,
 	_windowed_counts,
+	_with_payment_fields,
 )
 from lms.lms.doctype.lms_certificate.lms_certificate import (
 	get_default_certificate_template,
@@ -518,14 +520,8 @@ def _course_students_query(course: str, lessons: list[str], stage: str | None, s
 	query, facts = _enrollment_facts(course, lessons)
 	Enrollment = facts.enrollment
 	User = frappe.qb.DocType("User")
-	Payment = frappe.qb.DocType("LMS Payment")
-
-	query = (
-		query.left_join(User)
-		.on(User.name == Enrollment.member)
-		.left_join(Payment)
-		.on(Payment.name == Enrollment.payment)
-	)
+	query = query.left_join(User).on(User.name == Enrollment.member)
+	query, payment_fields = _with_payment_fields(query, Enrollment)
 	if stage:
 		query = query.where(_stage_condition(stage, facts, now_datetime()))
 	if search:
@@ -546,10 +542,7 @@ def _course_students_query(course: str, lessons: list[str], stage: str | None, s
 		facts.lessons_completed.as_("lessons_completed"),
 		facts.last_active.as_("last_active"),
 		facts.certificate.as_("certificate"),
-		Payment.name.as_("payment"),
-		Payment.payment_received,
-		Payment.amount,
-		Payment.currency,
+		*payment_fields,
 		Enrollment.creation.as_("enrolled_on"),
 		# A course built with AI scores each learner and records when they passed.
 		Enrollment.score,
@@ -566,9 +559,7 @@ def _course_sheet_header() -> list[str]:
 		_("Lessons completed"),
 		_("Total lessons"),
 		_("Progress (%)"),
-		_("Payment status"),
-		_("Amount"),
-		_("Currency"),
+		*_payment_header(),
 		_("Last active"),
 		_("Enrolled on"),
 		_("Certificate"),
@@ -592,9 +583,7 @@ def _course_sheet_row(row: dict, total_lessons: int) -> list:
 		row["lessons_completed"],
 		total_lessons,
 		flt(row["progress"], 2),
-		_payment_labels()[row["payment_status"]],
-		row["amount"],
-		row["currency"],
+		*_payment_cells(row),
 		_sheet_datetime(row["last_active"]),
 		_sheet_datetime(row["enrolled_on"]),
 		row["certificate"],
@@ -898,8 +887,6 @@ def _scored(course: str) -> set[str] | None:
 
 
 def _student_row(row: frappe._dict, total_lessons: int, scored: set[str] | None = None) -> dict:
-	payment_status = _payment_status(row)
-	has_payment = bool(row.payment)
 	lessons_completed = cint(row.lessons_completed)
 
 	return {
@@ -912,9 +899,7 @@ def _student_row(row: frappe._dict, total_lessons: int, scored: set[str] | None 
 		"lessons_completed": lessons_completed,
 		"stage": _stage(lessons_completed, total_lessons, row.certificate),
 		"certificate": row.certificate,
-		"payment_status": payment_status,
-		"amount": flt(row.amount) if has_payment else None,
-		"currency": row.currency if has_payment else None,
+		**_payment_fields(row),
 		"last_active": row.last_active,
 		"enrolled_on": row.enrolled_on,
 		# A 0 from a learner with nothing graded yet is no score; a 0 they earned is.

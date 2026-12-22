@@ -7,12 +7,11 @@ import re
 import frappe
 from frappe import _
 from frappe.desk.doctype.notification_log.notification_log import make_notification_logs
-from frappe.model.document import Document
 from frappe.utils import cint, comma_and, escape_html, flt, get_email_addresses, today
 
 from lms.lms.doctype.course_lesson.course_lesson import get_valid_question_count
 from lms.lms.people import PeopleTable
-from lms.lms.pricing import get_primary_currency, validate_prices
+from lms.lms.pricing import FinancialDocument, check_price_fields, get_primary_currency, validate_prices
 
 from ...utils import (
 	generate_slug,
@@ -48,13 +47,14 @@ AI_MATERIAL_FIELDS = ("source_files", "source_urls", "knowledge_base", "drafting
 ICON_NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
 
-class LMSCourse(Document):
+class LMSCourse(FinancialDocument):
 	def before_insert(self):
 		# Frappe fills an unset currency with the system default; a free one starts in the primary.
 		if not (self.paid_course or self.paid_certificate):
 			self.currency = get_primary_currency()
 
 	def validate(self):
+		check_price_fields(self)
 		self.keep_ai_material()
 		self.validate_source_courses()
 		self.validate_published()

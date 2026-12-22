@@ -19,6 +19,7 @@ from frappe.utils import (
 )
 from pypika import functions as fn
 
+from lms.lms.permissions import can_view_prices
 from lms.lms.utils import _latest_exercise_submissions
 
 DASHBOARD_STAGES = ("not_started", "in_progress", "completed", "certified")
@@ -307,8 +308,38 @@ def _newest_first(query, Enrollment):
 	return query.orderby(Enrollment.creation, order=Order.desc).orderby(Enrollment.name, order=Order.desc)
 
 
-def _payment_labels() -> dict:
-	return {"Paid": _("Paid"), "Pending": _("Pending"), "Free": _("Free")}
+def _with_payment_fields(query, enrollment) -> tuple:
+	"""Only join financial records for an authorized reader of this roster."""
+	if not can_view_prices():
+		return query, ()
+	payment = frappe.qb.DocType("LMS Payment")
+	return query.left_join(payment).on(payment.name == enrollment.payment), (
+		payment.name.as_("payment"),
+		payment.payment_received,
+		payment.amount,
+		payment.currency,
+	)
+
+
+def _payment_fields(row: frappe._dict) -> dict:
+	if "payment" not in row:
+		return {}
+	return {
+		"payment_status": _payment_status(row),
+		"amount": flt(row.amount) if row.payment else None,
+		"currency": row.currency if row.payment else None,
+	}
+
+
+def _payment_header() -> list[str]:
+	return [_("Payment status"), _("Amount"), _("Currency")] if can_view_prices() else []
+
+
+def _payment_cells(row: dict) -> list:
+	if "payment_status" not in row:
+		return []
+	labels = {"Paid": _("Paid"), "Pending": _("Pending"), "Free": _("Free")}
+	return [labels[row["payment_status"]], row["amount"], row["currency"]]
 
 
 def _sheet_datetime(value) -> str | None:

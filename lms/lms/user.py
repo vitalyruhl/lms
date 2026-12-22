@@ -12,6 +12,19 @@ from frappe.website.utils import cleanup_page_name, is_signup_disabled
 from lms.lms.utils import get_country_code, get_lms_route
 
 
+def prevent_price_self_grant(doc, method):
+	"""Even a teaching administrator needs another administrator to grant the role."""
+	from lms.lms.permissions import PRICE_VIEWER, TEACHING_ROLES
+
+	if doc.name != frappe.session.user or doc.name == "Administrator":
+		return
+	previous = doc.get_doc_before_save()
+	before = {row.role for row in previous.roles} if previous else set()
+	after = {row.role for row in doc.roles}
+	if (before | after).intersection(TEACHING_ROLES) and PRICE_VIEWER in after - before:
+		frappe.throw(_("You cannot grant yourself access to prices."), frappe.PermissionError)
+
+
 def validate_username_duplicates(doc, method):
 	while not doc.username or doc.username_exists():
 		doc.username = append_number_if_name_exists(

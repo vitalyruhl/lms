@@ -10,11 +10,12 @@ from frappe.model.document import Document
 from frappe.utils import ceil
 
 from lms.lms.locking import locked_count
+from lms.lms.pricing import FinancialDocument
 
 IDENTITY_FIELDS = ("course", "member", "enrollment_from_batch")
 
 
-class LMSEnrollment(Document):
+class LMSEnrollment(FinancialDocument):
 	def on_trash(self):
 		# A learner's results in a course built with AI link the enrollment, so they go with it, and
 		# so does their progress: left behind, it counted as a learner who had started the course.

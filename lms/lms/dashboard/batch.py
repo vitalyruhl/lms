@@ -34,8 +34,9 @@ from lms.lms.dashboard.common import (
 	_lesson_assessment_results,
 	_month_ago,
 	_newest_first,
-	_payment_labels,
-	_payment_status,
+	_payment_cells,
+	_payment_fields,
+	_payment_header,
 	_percent,
 	_quiz_attempts,
 	_quiz_rows,
@@ -51,10 +52,11 @@ from lms.lms.dashboard.common import (
 	_validate_time_frame,
 	_weekly_counts,
 	_windowed_counts,
+	_with_payment_fields,
 )
 from lms.lms.doctype.lms_batch_feedback.lms_batch_feedback import feedback_rows, feedback_summary
 from lms.lms.feedback import validate_feedback_page
-from lms.lms.permissions import can_author_batch, evaluator_role_reads_batch
+from lms.lms.permissions import can_author_batch
 from lms.lms.student_view import batch_learners, learner_condition
 
 BATCH_FILTERS = (
@@ -926,7 +928,7 @@ def _batch_dashboard_context(batch) -> frappe._dict:
 def _check_batch_dashboard_access(batch) -> None:
 	if not isinstance(batch, str) or not batch:
 		frappe.throw(_("Pass the batch name as text."), title=_("Invalid batch"))
-	if not (evaluator_role_reads_batch(batch) or can_author_batch(batch)):
+	if not can_author_batch(batch):
 		frappe.throw(
 			_("Only this batch's instructors, evaluators and Moderators can see its dashboard."),
 			frappe.PermissionError,
@@ -1261,13 +1263,8 @@ def _batch_students_query(context: frappe._dict, stage: str | None, search: str 
 	query, facts = _batch_member_facts(context)
 	Enrollment = facts.enrollment
 	User = frappe.qb.DocType("User")
-	Payment = frappe.qb.DocType("LMS Payment")
-	query = (
-		query.left_join(User)
-		.on(User.name == Enrollment.member)
-		.left_join(Payment)
-		.on(Payment.name == Enrollment.payment)
-	)
+	query = query.left_join(User).on(User.name == Enrollment.member)
+	query, payment_fields = _with_payment_fields(query, Enrollment)
 	if stage:
 		query = query.where(_batch_filter_condition(stage, facts))
 	if search:
@@ -1297,10 +1294,7 @@ def _batch_students_query(context: frappe._dict, stage: str | None, search: str 
 		*(Case().when(condition, 1).else_(0).as_(key) for key, condition in evaluation.items()),
 		Case().when(_batch_filter_condition("on_track", facts), 1).else_(0).as_("on_track"),
 		Case().when(_batch_filter_condition("at_risk", facts), 1).else_(0).as_("at_risk"),
-		Payment.name.as_("payment"),
-		Payment.payment_received,
-		Payment.amount,
-		Payment.currency,
+		*payment_fields,
 		Enrollment.creation.as_("enrolled_on"),
 	)
 	return query, fields, Enrollment
@@ -1343,7 +1337,6 @@ def _track(row: frappe._dict, courses: int) -> str:
 
 def _batch_student_row(row: frappe._dict, context: frappe._dict, progress: dict) -> dict:
 	courses = len(context.courses)
-	has_payment = bool(row.payment)
 	return {
 		"enrollment": row.enrollment,
 		"member": row.member,
@@ -1370,9 +1363,7 @@ def _batch_student_row(row: frappe._dict, context: frappe._dict, progress: dict)
 		"on_track": bool(row.on_track),
 		"at_risk": bool(row.at_risk),
 		"track": _track(row, courses),
-		"payment_status": _payment_status(row),
-		"amount": flt(row.amount) if has_payment else None,
-		"currency": row.currency if has_payment else None,
+		**_payment_fields(row),
 		"last_active": row.last_active,
 		"enrolled_on": row.enrolled_on,
 	}
@@ -1542,9 +1533,7 @@ def _batch_sheet_header() -> list[str]:
 		_("Assessments passed"),
 		_("Total assessments"),
 		_("Evaluation"),
-		_("Payment status"),
-		_("Amount"),
-		_("Currency"),
+		*_payment_header(),
 		_("Last active"),
 		_("Enrolled on"),
 		_("Certificate"),
@@ -1584,9 +1573,7 @@ def _batch_sheet_row(row: dict) -> list:
 		row["assessments_passed"],
 		row["total_assessments"],
 		_evaluation_labels()[row["evaluation"]["status"]],
-		_payment_labels()[row["payment_status"]],
-		row["amount"],
-		row["currency"],
+		*_payment_cells(row),
 		_sheet_datetime(row["last_active"]),
 		_sheet_datetime(row["enrolled_on"]),
 		row["certificate"],

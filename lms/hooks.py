@@ -120,6 +120,7 @@ after_migrate = [
 # Permissions evaluated in scripted ways
 
 permission_query_conditions = {
+	"LMS Payment": "lms.lms.doctype.lms_payment.lms_payment.get_permission_query_conditions",
 	"LMS Course": "lms.lms.permissions.course_query_conditions",
 	"Course Chapter": "lms.lms.permissions.chapter_query_conditions",
 	"LMS Course Progress": "lms.lms.permissions.course_record_query_conditions",
@@ -145,6 +146,7 @@ permission_query_conditions = {
 }
 
 has_permission = {
+	"LMS Payment": "lms.lms.doctype.lms_payment.lms_payment.has_permission",
 	"LMS Course": "lms.lms.permissions.course_has_permission",
 	"Course Chapter": "lms.lms.permissions.chapter_has_permission",
 	"LMS Course Progress": "lms.lms.permissions.course_record_has_permission",
@@ -231,6 +233,7 @@ doc_events = {
 	"User": {
 		"validate": "lms.lms.user.validate_username_duplicates",
 		"before_insert": "lms.lms.user.add_lms_student_role",
+		"before_save": "lms.lms.user.prevent_price_self_grant",
 		"on_update": "lms.lms.user.update_copied_names",
 	},
 	# Product events for Pulse: one per step a site takes (see lms.lms.telemetry).

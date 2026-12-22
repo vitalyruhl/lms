@@ -12,6 +12,18 @@ from lms.lms.student_view import batch_learners
 from lms.lms.utils import get_lms_route
 
 
+def has_permission(doc, ptype=None, user=None):
+	from lms.lms.permissions import hide_sale_prices
+
+	return not hide_sale_prices(user)
+
+
+def get_permission_query_conditions(user=None):
+	from lms.lms.permissions import hide_sale_prices
+
+	return "1=0" if hide_sale_prices(user) else ""
+
+
 class LMSPayment(Document):
 	def validate(self):
 		self.validate_source()

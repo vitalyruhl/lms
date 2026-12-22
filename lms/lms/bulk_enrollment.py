@@ -11,7 +11,7 @@ from frappe import _
 from frappe.utils import cint, flt, get_email_address
 from pypika.terms import ExistsCriterion
 
-from lms.lms.permissions import can_author_batch, can_author_course
+from lms.lms.permissions import can_author_batch, can_author_course, can_view_prices
 from lms.lms.student_view import batch_learners
 
 MAX_BULK_ENROLL_MEMBERS: int = 50
@@ -232,6 +232,8 @@ def can_enroll_others(doctype: str, docname: str) -> bool:
 
 
 def can_record_payments(doctype: str, docname: str) -> bool:
+	if not can_view_prices():
+		return False
 	if doctype == "LMS Course":
 		return can_author_course(docname)
 	if doctype == "LMS Batch":
@@ -510,16 +512,17 @@ def attach_linkable_payments(
 
 def get_target_summary(doctype: str, docname: str) -> dict:
 	if doctype == "LMS Course":
-		price, currency = frappe.db.get_value("LMS Course", docname, ["course_price", "currency"])
-		return {"seats_left": None, "amount": flt(price), "currency": currency}
-
-	amount, currency, seat_count = frappe.db.get_value(
-		"LMS Batch", docname, ["amount", "currency", "seat_count"]
-	)
-	seats_left = None
-	if seat_count:
-		seats_left = cint(seat_count) - frappe.db.count("LMS Batch Enrollment", batch_learners(docname))
-	return {"seats_left": seats_left, "amount": flt(amount), "currency": currency}
+		summary = {"seats_left": None}
+		field = "course_price"
+	else:
+		seats = frappe.db.get_value("LMS Batch", docname, "seat_count")
+		used = frappe.db.count("LMS Batch Enrollment", batch_learners(docname)) if seats else 0
+		summary = {"seats_left": cint(seats) - used if seats else None}
+		field = "amount"
+	if can_view_prices():
+		amount, currency = frappe.db.get_value(doctype, docname, [field, "currency"])
+		summary.update(amount=flt(amount), currency=currency)
+	return summary
 
 
 def search_users(

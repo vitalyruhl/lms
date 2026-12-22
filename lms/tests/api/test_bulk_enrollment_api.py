@@ -12,6 +12,7 @@ from lms.lms.api import (
 	get_bulk_enrollment_preview,
 	search_users_to_enroll,
 )
+from lms.lms.permissions import PRICE_VIEWER
 from lms.lms.test_helpers import BaseTestUtils
 
 
@@ -21,7 +22,7 @@ class TestBatchBulkEnrollment(BaseTestUtils):
 		super().setUpClass()
 		cls.hash = frappe.generate_hash(length=6).lower()
 		cls.instructor = cls._create_user(
-			f"bulk-ins-{cls.hash}@example.com", "Bulk", "Instructor", ["Course Creator"]
+			f"bulk-ins-{cls.hash}@example.com", "Bulk", "Instructor", ["Course Creator", PRICE_VIEWER]
 		).name
 		cls.evaluator = cls._create_user(
 			f"bulk-eval-{cls.hash}@example.com", "Bulk", "Evaluator", ["Batch Evaluator"]
@@ -699,7 +700,7 @@ class TestCourseBulkEnrollment(BaseTestUtils):
 		super().setUpClass()
 		cls.hash = frappe.generate_hash(length=6).lower()
 		cls.instructor = cls._create_user(
-			f"cbulk-ins-{cls.hash}@example.com", "Bulk", "Instructor", ["Course Creator"]
+			f"cbulk-ins-{cls.hash}@example.com", "Bulk", "Instructor", ["Course Creator", PRICE_VIEWER]
 		).name
 		cls.other_creator = cls._create_user(
 			f"cbulk-oth-{cls.hash}@example.com", "Bulk", "Other", ["Course Creator"]
@@ -963,7 +964,7 @@ class BulkEnrollmentQueryCase(BaseTestUtils):
 		super().setUpClass()
 		cls.hash = frappe.generate_hash(length=6).lower()
 		cls.instructor = cls._create_user(
-			f"bulk-qins-{cls.hash}@example.com", "Bulk", "Instructor", ["Course Creator"]
+			f"bulk-qins-{cls.hash}@example.com", "Bulk", "Instructor", ["Course Creator", PRICE_VIEWER]
 		).name
 		cls.other_creator = cls._create_user(
 			f"bulk-qoth-{cls.hash}@example.com", "Bulk", "Other", ["Course Creator"]

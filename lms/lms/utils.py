@@ -56,7 +56,7 @@ from lms.lms.doctype.lms_enrollment.lms_enrollment import (
 from lms.lms.html_sanitizer import sanitize_rich_text
 from lms.lms.locking import locked_get_all
 from lms.lms.md import find_macros
-from lms.lms.pricing import get_price
+from lms.lms.pricing import get_price, hide_teaching_prices
 
 RE_SLUG_NOTALLOWED = re.compile("[^a-z0-9]+")
 LMS_ROLES = ["Moderator", "Course Creator", "Batch Evaluator", "LMS Student"]
@@ -690,7 +690,7 @@ def has_student_role(member: str = None):
 
 
 def get_courses_under_review():
-	return frappe.get_all(
+	courses = frappe.get_all(
 		"LMS Course",
 		{"status": "Under Review"},
 		[
@@ -706,6 +706,8 @@ def get_courses_under_review():
 			"published",
 		],
 	)
+	hide_teaching_prices(courses)
+	return courses
 
 
 def validate_image(path: str) -> str:
@@ -1765,6 +1767,7 @@ def get_course_card_details(courses: list) -> list:
 			)
 			course.price = fmt_money(course.amount, 0, course.currency)
 
+	hide_teaching_prices(courses)
 	return courses
 
 
@@ -1971,6 +1974,7 @@ def build_course_details(course: str) -> dict:
 		_locked, resume = get_lesson_gate(course)
 		course_details.current_lesson = get_lesson_index(resume or course_details.membership.current_lesson)
 
+	hide_teaching_prices([course_details])
 	return course_details
 
 
@@ -2571,6 +2575,7 @@ def get_batch_details(batch: str, student_view: str | None = None):
 	if batch_details.seat_count:
 		batch_details.seats_left = batch_details.seat_count - batch_details.student_count
 
+	hide_teaching_prices([batch_details])
 	return batch_details
 
 
@@ -3363,6 +3368,11 @@ def deny_discussion_resource(file_url: str, reason: str):
 
 @frappe.whitelist()
 def get_order_summary(doctype: str, docname: str, coupon: str | None = None, country: str | None = None):
+	from lms.lms.permissions import hide_sale_prices
+
+	if hide_sale_prices():
+		frappe.throw(_("You do not have permission to view prices."), frappe.PermissionError)
+
 	details = get_paid_course_details(docname) if doctype == "LMS Course" else get_paid_batch_details(docname)
 	# Resolved once, so the currency and the GST cannot follow different countries.
 	country = get_billing_country(country)
@@ -4374,6 +4384,7 @@ def get_batch_card_details(batches: list) -> list:
 			)
 			batch.price = fmt_money(batch.amount, 0, batch.currency)
 
+	hide_teaching_prices(batches)
 	return batches
 
 

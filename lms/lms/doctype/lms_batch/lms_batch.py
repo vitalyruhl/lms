@@ -9,7 +9,6 @@ import frappe
 import requests
 from frappe import _
 from frappe.desk.doctype.notification_log.notification_log import make_notification_logs
-from frappe.model.document import Document
 from frappe.query_builder import Bracket
 from frappe.utils import (
 	add_days,
@@ -37,7 +36,7 @@ from lms.lms.permissions import (
 	is_site_administrator,
 	owns,
 )
-from lms.lms.pricing import get_primary_currency, validate_prices
+from lms.lms.pricing import FinancialDocument, check_price_fields, get_primary_currency, validate_prices
 from lms.lms.student_view import batch_learners
 from lms.lms.telemetry import forget_demo_batch
 from lms.lms.utils import (
@@ -60,13 +59,14 @@ from lms.lms.utils import (
 ZOOM_REQUEST_TIMEOUT_SECONDS = 30
 
 
-class LMSBatch(Document):
+class LMSBatch(FinancialDocument):
 	def before_insert(self):
 		# Frappe fills an unset currency with the system default; a free one starts in the primary.
 		if not self.paid_batch:
 			self.currency = get_primary_currency()
 
 	def validate(self):
+		check_price_fields(self)
 		self._validate_mandatory()
 		self.validate_added_assessments_and_courses()
 		self.validate_seats_left()

@@ -19,6 +19,7 @@ from lms.lms.doctype.lms_enrollment.lms_enrollment import (
 )
 from lms.lms.locking import locked_count
 from lms.lms.permissions import authored_batch_condition, can_author_batch, is_site_administrator
+from lms.lms.pricing import FinancialDocument
 from lms.lms.student_view import STAFF_MEMBER_TYPE, batch_learners
 from lms.lms.utils import has_moderator_role
 
@@ -26,7 +27,7 @@ from lms.lms.utils import has_moderator_role
 UNSCOPED_ROLES = ("Moderator", "Batch Evaluator")
 
 
-class LMSBatchEnrollment(Document):
+class LMSBatchEnrollment(FinancialDocument):
 	def after_insert(self):
 		self.validate_against_committed_rows()
 		# An instructor walking through their own batch needs no welcome or invites.

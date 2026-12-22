@@ -3,10 +3,47 @@
 
 import frappe
 from frappe import _
+from frappe.model.document import Document
 from frappe.utils import flt, rounded
 
 FIXED = "Fixed"
 PRICE_FIELDS = ["country", "price_type", "amount", "currency", "percent_off"]
+
+
+class FinancialDocument(Document):
+	"""Level 3 is private to the document. No role grants it in generic list queries.
+
+	Frappe combines DocPerm rows additively. A static grant to a Moderator would
+	also grant access to instructors holding both roles. Decide on the authorized
+	document instead, retaining each field's original write checks.
+	"""
+
+	def get_permlevel_access(self, permission_type="write"):
+		from lms.lms.permissions import can_author_batch, can_author_course, can_view_prices
+
+		levels = super().get_permlevel_access(permission_type)
+		if 0 not in levels:
+			return levels
+		if self.doctype == "LMS Batch Enrollment":
+			allowed = can_view_prices() and can_author_batch(self.batch)
+		elif self.doctype == "LMS Enrollment":
+			allowed = can_view_prices() and can_author_course(self.course)
+		else:
+			allowed = permission_type == "write" or can_view_prices()
+		if not allowed:
+			return [level for level in levels if level != 3]
+		# Course and batch validation still rejects unauthorized price changes.
+		return [*levels, 3]
+
+
+def hide_teaching_prices(cards: list) -> None:
+	"""The instructor's account stays in teaching mode even on the public catalog."""
+	from lms.lms.permissions import hide_sale_prices
+
+	if hide_sale_prices():
+		for card in cards:
+			for field in ("price", "course_price", "amount", "currency", "enable_country_prices", "prices"):
+				card.pop(field, None)
 
 
 def get_primary_currency() -> str:
@@ -76,3 +113,52 @@ def validate_prices(doc, amount: float, currency: str | None) -> None:
 						row.idx, row.country
 					)
 				)
+
+
+SALE_FIELDS = {
+	"LMS Course": (
+		"paid_course",
+		"paid_certificate",
+		"course_price",
+		"currency",
+		"enable_country_prices",
+	),
+	"LMS Batch": ("paid_batch", "amount", "currency", "enable_country_prices"),
+}
+
+
+def check_price_fields(doc: Document) -> None:
+	"""Viewing prices does not confer authority to set them."""
+	from lms.lms.permissions import can_view_prices, is_learning_admin
+
+	if is_learning_admin() and can_view_prices():
+		return
+	stored = None if doc.is_new() else doc.get_doc_before_save()
+	# The certificate is what a paid certificate sells, so switching it changes the sale.
+	if stored and stored.get("paid_certificate") and is_changed(doc, stored, "enable_certification"):
+		frappe.throw(_("Only a Moderator can turn a paid certificate on or off."), frappe.PermissionError)
+	fields = SALE_FIELDS[doc.doctype]
+	changed = [field for field in fields if is_changed(doc, stored, field)]
+	if price_rows(doc) != price_rows(stored):
+		changed.append("prices")
+	if changed:
+		frappe.throw(
+			_("Only a Moderator can set the price of a {0}: {1}.").format(
+				_(doc.doctype), ", ".join(_(doc.meta.get_label(field)) for field in changed)
+			),
+			frappe.PermissionError,
+		)
+
+
+def is_changed(doc: Document, stored: Document | None, field: str) -> bool:
+	if stored is None:
+		return field != "currency" and bool(doc.get(field))
+	if doc.meta.get_field(field).fieldtype in ("Check", "Currency", "Float", "Int"):
+		return flt(doc.get(field)) != flt(stored.get(field))
+	return (doc.get(field) or None) != (stored.get(field) or None)
+
+
+def price_rows(doc: Document | None) -> list[tuple]:
+	if not doc:
+		return []
+	return [tuple(row.get(field) for field in PRICE_FIELDS) for row in doc.get("prices") or []]
