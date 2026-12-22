@@ -14,7 +14,7 @@
 	     join, ahead of pricing and the rest. -->
 	<slot />
 
-	<SettingsGroup :title="__('Pricing')" icon="lucide-credit-card">
+	<SettingsGroup v-if="canPrice" :title="__('Pricing')" icon="lucide-credit-card">
 		<SettingSwitch
 			:label="__('Paid course')"
 			:summary="__('Learners pay to enroll.')"
@@ -42,12 +42,13 @@
 	<SettingsGroup :title="__('Certificate')" icon="lucide-award">
 		<SettingSwitch
 			:label="__('Certificate')"
+			v-if="!isCertificateLocked"
 			:summary="certificateSummary"
 			:modelValue="Boolean(doc.enable_certification)"
 			@update:modelValue="setCertificate"
 		/>
 		<template v-if="doc.enable_certification">
-			<template v-if="!doc.paid_course">
+			<template v-if="canPrice && !doc.paid_course">
 				<SettingSwitch
 					:label="__('Paid certificate')"
 					:summary="__('Learners buy the certificate. The course stays free.')"
@@ -145,6 +146,8 @@ const {
 	setPaidCourse,
 	setCertificate,
 	setPaidCertificate,
+	canPrice,
+	isCertificateLocked,
 } = useCourseOffer()
 
 const doc = computed(() => resource.doc!)

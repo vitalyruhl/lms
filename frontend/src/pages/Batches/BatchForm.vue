@@ -51,7 +51,7 @@
 			/>
 		</SettingsGroup>
 
-		<SettingsGroup :title="__('Pricing')" icon="lucide-credit-card">
+		<SettingsGroup v-if="canPrice" :title="__('Pricing')" icon="lucide-credit-card">
 			<SettingSwitch
 				:modelValue="doc.paid_batch"
 				:label="__('Paid batch')"
@@ -218,6 +218,7 @@ import SettingsGroup from '@/components/InlineEdit/SettingsGroup.vue'
 import SettingsPage from '@/components/InlineEdit/SettingsPage.vue'
 import SearchPreview from '@/components/InlineEdit/SearchPreview.vue'
 import SettingRow from '@/components/InlineEdit/SettingRow.vue'
+import { usePriceEditing } from '@/composables/usePriceEditing'
 import PriceInput from '@/components/InlineEdit/PriceInput.vue'
 import CountryPrices from '@/components/InlineEdit/CountryPrices.vue'
 import PaymentsAppDialog from '@/components/PaymentsAppDialog.vue'
@@ -239,6 +240,7 @@ const doc = computed(() => form?.doc.value ?? null)
 const hasGrader = computed(
 	() => membersWith(doc.value?.people ?? [], 'Grader').length > 0
 )
+const canPrice = usePriceEditing()
 const { needsPaymentsApp, canSell } = usePaymentsApp()
 
 const setPaidBatch = (paid: boolean | number | null | undefined): void => {

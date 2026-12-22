@@ -21,6 +21,7 @@ type BatchFields = Pick<
 
 // Nullable so the create form's unset dates and times pass as-is.
 interface BatchValidationInput {
+	validatePrice?: boolean
 	doc: { [K in keyof BatchFields]: BatchFields[K] | null } | null
 	instructors: readonly string[]
 }
@@ -41,7 +42,7 @@ export function missingBatchFields(
 		['timezone', __('timezone'), doc.timezone],
 		['batch_details', __('batch details'), doc.batch_details],
 	]
-	if (doc.paid_batch) {
+	if (input.validatePrice !== false && doc.paid_batch) {
 		required.push(['currency', __('currency'), doc.currency])
 		required.push(['amount', __('price'), Number(doc.amount) > 0 ? 'set' : ''])
 	}

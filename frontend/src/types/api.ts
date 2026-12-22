@@ -41,6 +41,7 @@ export type DoctypePermissionType = 'read' | 'write' | 'create' | 'delete'
 export interface SessionUser {
 	data?: UserInfo & {
 		is_moderator?: boolean
+		can_view_prices?: boolean
 		is_instructor?: boolean
 		is_evaluator?: boolean
 		is_student?: boolean

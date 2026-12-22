@@ -4,7 +4,10 @@
 		class="space-y-4 rounded-6 border border-outline-gray-2 px-5 py-4"
 	>
 		<div class="flex items-center justify-between gap-2">
-			<span class="text-xl-semibold text-ink-gray-9">
+			<span
+				v-if="!batch.data.paid_batch || batch.data.amount"
+				class="text-xl-semibold text-ink-gray-9"
+			>
 				{{
 					batch.data.paid_batch && batch.data.amount
 						? formatNumberIntoCurrency(batch.data.amount, batch.data.currency)
@@ -33,7 +36,7 @@
 			class="rounded-5"
 		/>
 
-		<div v-if="!readOnlyMode && !canAccessBatch">
+		<div v-if="!readOnlyMode && !canAccessBatch && (!batch.data.paid_batch || batch.data.amount)">
 			<Button
 				v-if="
 					batch.data.paid_batch && hasSeatsLeft && batch.data.accept_enrollments

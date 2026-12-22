@@ -11,6 +11,7 @@ import {
 	watch,
 } from 'vue'
 import type { ComputedRef, InjectionKey, Ref } from 'vue'
+import { usePriceEditing } from '@/composables/usePriceEditing'
 import { missingBatchFields } from '@/utils/batchForm'
 import { useRequiredRings, type RecordForm } from '@/composables/useRecordForm'
 import { getMetaInfo, updateMetaInfo } from '@/utils'
@@ -126,8 +127,13 @@ export function useBatchForm(
 			(currentState.value !== savedState.value || isMetaDirty.value)
 	)
 
+	const canPrice = usePriceEditing()
 	const missingFields = computed(() =>
-		missingBatchFields({ doc: doc.value, instructors: instructors.value })
+		missingBatchFields({
+			doc: doc.value,
+			instructors: instructors.value,
+			validatePrice: canPrice.value,
+		})
 	)
 	const { showRequired, isMissing, previewRequired, checkRequired } =
 		useRequiredRings(missingFields)

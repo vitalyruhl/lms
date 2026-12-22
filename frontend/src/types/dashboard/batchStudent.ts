@@ -35,9 +35,9 @@ export type BatchStudentRow = {
 	on_track: boolean
 	at_risk: boolean
 	track: StudentTrack
-	payment_status: PaymentStatus
-	amount: number | null
-	currency: string | null
+	payment_status?: PaymentStatus
+	amount?: number | null
+	currency?: string | null
 	last_active: string | null
 	enrolled_on: string
 }

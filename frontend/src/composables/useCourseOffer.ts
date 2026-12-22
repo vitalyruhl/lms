@@ -1,3 +1,5 @@
+import { computed } from 'vue'
+import { usePriceEditing } from '@/composables/usePriceEditing'
 import { injectCourseForm } from '@/composables/useRecordForm'
 import { usePaymentsApp } from '@/composables/usePaymentsApp'
 import type { LMSCourse } from '@/types/lms/LMSCourse'
@@ -38,6 +40,11 @@ function restore(doc: LMSCourse, fields: (keyof LMSCourse)[]): void {
 export function useCourseOffer() {
 	const { resource, markDirty, isMissing } = injectCourseForm()!
 	const { needsPaymentsApp, canSell } = usePaymentsApp()
+	const canPrice = usePriceEditing()
+	const isCertificateLocked = computed(
+		() => !canPrice.value && Boolean(resource.doc?.paid_certificate)
+	)
+
 	function setField(field: keyof LMSCourse, value: unknown): void {
 		if (!resource.doc) return
 		;(resource.doc as Record<string, unknown>)[field] = value
@@ -46,7 +53,7 @@ export function useCourseOffer() {
 
 	function setPaidCourse(paid: boolean): void {
 		const doc = resource.doc
-		if (!doc) return
+		if (!doc || !canPrice.value) return
 		if (paid && !canSell()) return
 		doc.paid_course = paid ? 1 : 0
 		// A paid course already charges, so its certificate is free.
@@ -58,7 +65,7 @@ export function useCourseOffer() {
 	/** Selling and evaluating are parts of the certificate, so they go with it. */
 	function setCertificate(on: boolean): void {
 		const doc = resource.doc
-		if (!doc) return
+		if (!doc || isCertificateLocked.value) return
 		doc.enable_certification = on ? 1 : 0
 		if (!on) clear(doc, ['paid_certificate', 'evaluation'])
 		else restore(doc, doc.paid_course ? ['evaluation'] : ['paid_certificate', 'evaluation'])
@@ -66,12 +73,14 @@ export function useCourseOffer() {
 	}
 
 	function setPaidCertificate(paid: boolean): void {
-		if (paid && !canSell()) return
+		if (!canPrice.value || (paid && !canSell())) return
 		setField('paid_certificate', paid ? 1 : 0)
 	}
 
 	return {
 		resource,
+		canPrice,
+		isCertificateLocked,
 		markDirty,
 		isMissing,
 		needsPaymentsApp,

@@ -115,9 +115,9 @@ export type CourseStudentRow = {
 	lessons_completed: number
 	stage: StudentStage
 	certificate: string | null
-	payment_status: PaymentStatus
-	amount: number | null
-	currency: string | null
+	payment_status?: PaymentStatus
+	amount?: number | null
+	currency?: string | null
 	last_active: string | null
 	enrolled_on: string
 }

@@ -2,6 +2,7 @@
 	<div class="space-y-4 rounded-6 border border-outline-gray-2 px-5 py-4">
 		<div class="-mx-2 -my-0.5 flex flex-wrap items-center gap-2">
 			<Select
+				v-if="canPrice"
 				:modelValue="doc.paid_batch ? 'paid' : 'free'"
 				:options="priceOptions"
 				variant="ghost"
@@ -10,7 +11,7 @@
 				@update:modelValue="(value) => setPaid(value === 'paid')"
 			/>
 			<PriceInput
-				v-if="doc.paid_batch"
+				v-if="canPrice && doc.paid_batch"
 				:currency="doc.currency"
 				:amount="doc.amount"
 				:missing="form.isMissing('currency') || form.isMissing('amount')"
@@ -83,6 +84,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { usePriceEditing } from '@/composables/usePriceEditing'
 import { Button, Select } from 'frappe-ui'
 import PriceInput from '@/components/InlineEdit/PriceInput.vue'
 import PaymentsAppDialog from '@/components/PaymentsAppDialog.vue'
@@ -106,6 +108,7 @@ const props = defineProps<{
 }>()
 
 const showVideoDialog = ref(false)
+const canPrice = usePriceEditing()
 const { needsPaymentsApp, canSell } = usePaymentsApp()
 
 const priceOptions = [

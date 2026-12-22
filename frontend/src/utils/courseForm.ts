@@ -4,6 +4,7 @@ import { changedFields } from '@/utils/formSave'
 // Client-side mirror of LMS Course's mandatory fields (lms_course.json `reqd`), and the category
 // the forms require without the doctype doing so, so courses saved without one still load.
 interface CourseValidationInput {
+	validatePrice?: boolean
 	doc: Pick<
 		LMSCourse,
 		| 'title'
@@ -53,7 +54,7 @@ export function missingCourseFields(
 		missing.push({ key: 'instructors', label: __('an instructor') })
 	}
 	const charges = doc.paid_course || doc.paid_certificate
-	if (charges && (!doc.currency || !(Number(doc.course_price) > 0))) {
+	if (input.validatePrice !== false && charges && (!doc.currency || !(Number(doc.course_price) > 0))) {
 		missing.push({ key: 'price', label: __('a price') })
 	}
 	return missing

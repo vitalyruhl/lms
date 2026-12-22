@@ -6,6 +6,7 @@
 				{{ __('Certificate') }}
 			</span>
 			<Select
+				:disabled="isCertificateLocked"
 				:modelValue="kind"
 				:options="options"
 				variant="ghost"
@@ -16,7 +17,7 @@
 			/>
 		</div>
 		<PriceInput
-			v-if="kind === 'paid' && resource.doc"
+			v-if="canPrice && kind === 'paid' && resource.doc"
 			:currency="resource.doc.currency"
 			:amount="resource.doc.course_price"
 			:missing="isMissing?.('price')"
@@ -67,6 +68,8 @@ const {
 	setField,
 	setCertificate,
 	setPaidCertificate,
+	canPrice,
+	isCertificateLocked,
 } = useCourseOffer()
 
 const kind = computed<Kind>(() => certificateOffer(resource.doc) ?? 'none')
@@ -86,7 +89,8 @@ const labels: Record<Kind, string> = {
 
 // A paid course already charges, so its certificate can only be free.
 const options = computed(() => {
-	const kinds: Kind[] = resource.doc?.paid_course
+	const kinds: Kind[] =
+		resource.doc?.paid_course || (!canPrice.value && kind.value !== 'paid')
 		? ['none', 'free']
 		: ['none', 'free', 'paid']
 	return kinds.map((value) => ({ label: labels[value], value }))

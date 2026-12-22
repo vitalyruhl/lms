@@ -3,6 +3,7 @@ import type { FrappeResourceError } from 'frappe-ui'
 import { computed, nextTick, provide, reactive, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import { getMetaInfo, updateMetaInfo } from '@/utils'
+import { usePriceEditing } from '@/composables/usePriceEditing'
 import { courseFieldsToSave, missingCourseFields } from '@/utils/courseForm'
 import {
 	COURSE_FORM,
@@ -93,8 +94,10 @@ export function useCourseForm(
 	// Set while server data is applied, so it does not arm autosave.
 	let applyingServerData = false
 
+	const canPrice = usePriceEditing()
 	const missingFields = computed(() =>
 		missingCourseFields({
+			validatePrice: canPrice.value,
 			doc: resource.doc ?? null,
 			instructors: instructors.value,
 		})

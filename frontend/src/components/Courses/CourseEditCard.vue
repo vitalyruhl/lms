@@ -33,6 +33,7 @@
 		</div>
 		<div class="space-y-4 p-5">
 			<PriceField
+				v-if="canPrice"
 				:paid="Boolean(doc.paid_course)"
 				:currency="doc.currency"
 				:amount="doc.course_price"
@@ -99,7 +100,7 @@ import { certificateOffer } from '@/utils/courseForm'
 /** The enrol card as instructors edit it: learners see the same card. */
 defineProps<{ course: Resource<CourseDetails | null> }>()
 
-const { resource, isMissing, needsPaymentsApp, setField, setPaidCourse } =
+const { resource, canPrice, isMissing, needsPaymentsApp, setField, setPaidCourse } =
 	useCourseOffer()
 
 const doc = computed(() => resource.doc!)

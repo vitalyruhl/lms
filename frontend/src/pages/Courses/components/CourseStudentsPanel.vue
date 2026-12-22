@@ -145,7 +145,7 @@ const enrolledColumn = (): ListColumn[] =>
 // A free course's every row would read "Free": the column says nothing
 // until some student has paid or owes.
 const paymentColumn = (): ListColumn[] =>
-	props.paid || rows.value.some((row) => row.payment_status !== 'Free')
+	rows.value.some((row) => row.payment_status && (props.paid || row.payment_status !== 'Free'))
 		? [{ label: __('Payment'), key: 'payment_status', width: 'minmax(0, 1fr)' }]
 		: []
 

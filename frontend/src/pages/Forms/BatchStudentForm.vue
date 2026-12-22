@@ -62,8 +62,8 @@ const target = computed<EnrollTarget | null>(() => {
 	return {
 		doctype: 'LMS Batch',
 		name: props.batchName,
-		paidKind: paidKindForBatch(batch.data),
-		priceLabel: batch.data.price ?? null,
+		paidKind: user.data?.can_view_prices ? paidKindForBatch(batch.data) : null,
+		priceLabel: user.data?.can_view_prices ? (batch.data.price ?? null) : null,
 	}
 })
 

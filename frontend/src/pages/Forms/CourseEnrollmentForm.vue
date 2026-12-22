@@ -87,8 +87,8 @@ const target = computed<EnrollTarget | null>(() => {
 	return {
 		doctype: 'LMS Course',
 		name: props.courseName,
-		paidKind: paidKindForCourse(details),
-		priceLabel: details.price ?? null,
+		paidKind: user.data?.can_view_prices ? paidKindForCourse(details) : null,
+		priceLabel: user.data?.can_view_prices ? (details.price ?? null) : null,
 	}
 })
 

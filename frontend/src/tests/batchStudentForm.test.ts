@@ -87,7 +87,7 @@ const makeRouter = (parent = BatchPage): Router =>
 		],
 	})
 
-const moderator = { name: 'mod@example.com', is_moderator: true }
+const moderator = { name: 'mod@example.com', is_moderator: true, can_view_prices: true }
 const evaluator = { name: 'eval@example.com', is_evaluator: true }
 const outsider = { name: 'someone@example.com' }
 
@@ -174,6 +174,21 @@ describe('BatchStudentForm as a route', () => {
 		const wrapper = await mountForm(router)
 
 		expect(form(wrapper).props('refusal')).toContain('read-only')
+	})
+
+	it('omits cached prices when a teaching moderator lacks price access', async () => {
+		batchResource.data = { name: 'B1', can_manage: true, paid_batch: 1, price: '₹500' }
+		const router = makeRouter()
+		await openForm(router)
+		const wrapper = await mountForm(router, {
+			...moderator,
+			is_instructor: true,
+			can_view_prices: false,
+		})
+		expect(form(wrapper).props('target')).toMatchObject({
+			paidKind: null,
+			priceLabel: null,
+		})
 	})
 
 	it('hands the form a batch target with its paid kind and price', async () => {

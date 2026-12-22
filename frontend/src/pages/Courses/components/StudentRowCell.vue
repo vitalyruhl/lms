@@ -22,7 +22,7 @@
 		{{ student.score != null ? `${student.score}%` : __('Not yet') }}
 	</span>
 	<span
-		v-else-if="columnKey === 'payment_status'"
+		v-else-if="columnKey === 'payment_status' && student.payment_status"
 		class="flex items-center gap-1.5"
 	>
 		<Badge variant="outline" :theme="paymentTheme" :label="paymentLabel" />
@@ -82,14 +82,14 @@ const progressLabel = computed<string>(() => {
 	return props.compact ? __('{0}% done').format(percent) : `${percent}%`
 })
 const paymentLabel = computed<string>(() =>
-	PAYMENT_LABELS[props.student.payment_status]()
+	props.student.payment_status ? PAYMENT_LABELS[props.student.payment_status]() : ''
 )
 const paymentTheme = computed(
-	() => PAYMENT_THEMES[props.student.payment_status]
+	() => props.student.payment_status ? PAYMENT_THEMES[props.student.payment_status] : undefined
 )
 const amountLabel = computed<string>(() =>
 	props.student.amount
-		? formatAmount(props.student.amount, props.student.currency)
+		? formatAmount(props.student.amount, props.student.currency ?? null)
 		: ''
 )
 const lastActiveLabel = computed<string>(() =>

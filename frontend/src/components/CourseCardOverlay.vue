@@ -50,7 +50,7 @@
 					/>
 				</div>
 				<Button
-					v-else-if="course.data?.paid_course && actsAsLearner"
+					v-else-if="course.data?.paid_course && actsAsLearner && priceLabel"
 					variant="solid"
 					size="md"
 					class="w-full mb-8 text-p-base-medium"
@@ -76,7 +76,7 @@
 					"
 				/>
 				<Button
-					v-else-if="actsAsLearner"
+					v-else-if="actsAsLearner && !course.data?.paid_course"
 					:loading="enrolling"
 					@click="preview ? enrollInPreview() : enrollStudent()"
 					variant="solid"

@@ -87,7 +87,7 @@ const makeRouter = (): Router =>
 const moderator = {
 	name: 'mod@example.com',
 	username: 'mod',
-	is_moderator: true,
+	is_moderator: true, can_view_prices: true,
 }
 const instructor = { name: 'teacher@example.com', username: 'teacher' }
 const outsider = { name: 'someone@example.com', username: 'someone' }
@@ -184,6 +184,21 @@ describe('CourseEnrollmentForm as a route', () => {
 		const wrapper = await mountForm(router, { name: 'someone@example.com' })
 
 		expect(form(wrapper).props('refusal')).toContain('do not have permission')
+	})
+
+	it('omits cached prices when a teaching moderator lacks price access', async () => {
+		courseResource.data = course({ paid_certificate: 1, price: '₹999' })
+		const router = makeRouter()
+		await openForm(router)
+		const wrapper = await mountForm(router, {
+			...moderator,
+			is_instructor: true,
+			can_view_prices: false,
+		})
+		expect(form(wrapper).props('target')).toMatchObject({
+			paidKind: null,
+			priceLabel: null,
+		})
 	})
 
 	it('hands the form a course target with its paid kind and price', async () => {
