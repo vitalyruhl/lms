@@ -382,6 +382,13 @@ export const routes = [
 		}),
 	},
 	{
+		path: '/enrollment-assignment/:assignment',
+		name: 'EnrollmentAssignment',
+		component: () => import('@/pages/EnrollmentAssignment.vue'),
+		props: true,
+		meta: { requiresLogin: true },
+	},
+	{
 		path: '/setup',
 		name: 'Setup',
 		component: () => import('@/pages/Setup.vue'),
