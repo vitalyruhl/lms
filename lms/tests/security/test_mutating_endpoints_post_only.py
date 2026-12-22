@@ -94,6 +94,7 @@ READ_ONLY_ENDPOINTS = (
 	"lms.lms.dashboard.course.get_course_review_list",
 	"lms.lms.dashboard.course.get_course_student_detail",
 	"lms.lms.dashboard.course.get_course_students",
+	"lms.lms.dashboard.learners.get_learner_overview",
 	"lms.lms.doctype.course_chapter.course_chapter.get_scorm_playback",
 	"lms.lms.doctype.course_evaluator.course_evaluator.get_schedule",
 	"lms.lms.doctype.course_lesson.course_lesson.serve_resource",
@@ -102,6 +103,7 @@ READ_ONLY_ENDPOINTS = (
 	"lms.lms.doctype.lms_certificate_evaluation.lms_certificate_evaluation.create_lms_certificate",
 	# Maps an unsaved doc for the form; the save is a separate call.
 	"lms.lms.doctype.lms_certificate_request.lms_certificate_request.create_lms_certificate_evaluation",
+	"lms.lms.doctype.lms_enrollment_assignment.lms_enrollment_assignment.preview_placement",
 	"lms.lms.doctype.lms_question.lms_question.serve_question_resource",
 	# Grades one answer, stores nothing.
 	"lms.lms.doctype.lms_quiz.lms_quiz.check_answer",
@@ -179,6 +181,7 @@ GET_WRITERS = (
 KNOWN_MUTATING = (
 	"lms.lms.api.delete_chapter",
 	"lms.lms.doctype.lms_batch.lms_batch.create_live_class",
+	"lms.lms.doctype.lms_enrollment_assignment.lms_enrollment_assignment.place_learner",
 	"lms.lms.doctype.lms_quiz.lms_quiz.submit_quiz",
 	"lms.lms.user.sign_up",
 )
