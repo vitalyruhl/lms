@@ -93,3 +93,18 @@ describe('a course without self-enrollment', () => {
 		)
 	})
 })
+
+describe('course price visibility', () => {
+	it('does not present a hidden price as a free course or a blind purchase', () => {
+		const wrapper = mountWith({ paid_course: 1 }, [])
+		expect(wrapper.text()).not.toContain('Free')
+		expect(wrapper.text()).not.toContain('Buy this course')
+		expect(wrapper.text()).not.toContain('Enroll Now')
+	})
+
+	it('keeps the normal sale action when the price is available', () => {
+		const wrapper = mountWith({ paid_course: 1, price: '10 USD' }, [])
+		expect(wrapper.text()).toContain('10 USD')
+		expect(wrapper.text()).toContain('Buy this course')
+	})
+})
