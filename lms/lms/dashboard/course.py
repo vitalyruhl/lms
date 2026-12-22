@@ -31,6 +31,7 @@ from lms.lms.dashboard.common import (
 	_clamp_page,
 	_count_where,
 	_enrolled_within,
+	_learner_overview,
 	_escape_like,
 	_lesson_assessment_results,
 	_month_ago,
@@ -244,6 +245,7 @@ def get_course_student_detail(course: str, enrollment: str) -> dict:
 	idle_since = add_days(now_datetime(), -INACTIVE_AFTER_DAYS)
 	return {
 		**student,
+		"overview": _learner_overview("LMS Course", course, student),
 		"inactive": student["stage"] == "in_progress"
 		and bool(student["last_active"])
 		and get_datetime(student["last_active"]) < idle_since,

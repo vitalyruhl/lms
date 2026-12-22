@@ -30,6 +30,7 @@ from lms.lms.dashboard.common import (
 	_clamp_page,
 	_count_where,
 	_enrolled_within,
+	_learner_overview,
 	_escape_like,
 	_lesson_assessment_results,
 	_month_ago,
@@ -504,6 +505,7 @@ def get_batch_student_detail(batch: str, enrollment: str) -> dict:
 	)
 	return {
 		**student,
+		"overview": _learner_overview("LMS Batch", batch, student),
 		"courses": courses,
 		"classes": classes,
 		"assessments": assessments,

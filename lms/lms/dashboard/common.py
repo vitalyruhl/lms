@@ -308,6 +308,21 @@ def _newest_first(query, Enrollment):
 	return query.orderby(Enrollment.creation, order=Order.desc).orderby(Enrollment.name, order=Order.desc)
 
 
+def _learner_overview(doctype: str, name: str, student: dict) -> dict:
+	"""Only called for a learner returned by the scoped dashboard query."""
+	return {
+		"doctype": doctype,
+		"name": name,
+		"title": frappe.get_cached_value(doctype, name, "title"),
+		"enrollment": student["enrollment"],
+		"username": frappe.db.get_value("User", student["member"], "username"),
+		"member_name": student["member_name"],
+		"enrolled_on": student["enrolled_on"],
+		"progress": student["progress"],
+		"courses": student.get("courses", []),
+	}
+
+
 def _with_payment_fields(query, enrollment) -> tuple:
 	"""Only join financial records for an authorized reader of this roster."""
 	if not can_view_prices():
