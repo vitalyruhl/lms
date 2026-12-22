@@ -27,11 +27,15 @@ from lms.lms.utils import has_moderator_role
 UNSCOPED_ROLES = ("Moderator", "Batch Evaluator")
 
 
+# Only the placement service can supply this in-process marker. A JSON flag cannot.
+_PLACEMENT = object()
+
+
 class LMSBatchEnrollment(FinancialDocument):
 	def after_insert(self):
 		self.validate_against_committed_rows()
-		# An instructor walking through their own batch needs no welcome or invites.
-		if self.flags.student_view:
+		# Neither an instructor preview nor a delegated placement authorizes invitations.
+		if self.flags.student_view or self.flags.placement is _PLACEMENT:
 			return
 		self.send_confirmation_email_or_log()
 		from lms.lms.doctype.lms_live_class.lms_live_class import add_learner_to_live_classes
@@ -70,6 +74,8 @@ class LMSBatchEnrollment(FinancialDocument):
 		self.validate_course_enrollment()
 
 	def validate_owner(self):
+		if self.is_new() and self.flags.placement is _PLACEMENT:
+			return
 		if self.flags.via_payment and self.is_new():
 			# A verified payment enrolls the member who paid, as if they had enrolled
 			# themselves, whoever's session (often Guest) carried the callback.
@@ -176,6 +182,11 @@ class LMSBatchEnrollment(FinancialDocument):
 		courses = frappe.get_all(
 			"Batch Course", filters={"parent": self.batch}, fields=["course"], order_by="course asc"
 		)
+
+		if self.flags.placement is _PLACEMENT:
+			# The request snapshot must agree with the service's current locking read.
+			if sorted(row.course for row in courses) != self.flags.approved_courses:
+				frappe.throw(_("The batch courses have changed."), frappe.PermissionError)
 
 		for course in courses:
 			# Same reasoning as validate_duplicate_members, one level down: without
