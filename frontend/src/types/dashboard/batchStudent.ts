@@ -145,6 +145,7 @@ export interface StudentActivity {
 }
 
 export type BatchStudentDetail = Omit<BatchStudentRow, 'courses'> & {
+	overview?: import('./learner').LearnerOverview
 	courses: StudentCourseOutline[]
 	classes: StudentClass[]
 	assessments: StudentAssessment[]

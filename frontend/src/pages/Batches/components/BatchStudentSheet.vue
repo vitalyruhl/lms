@@ -20,6 +20,7 @@
 		@removed="emit('removed')"
 		@retry="load"
 	>
+		<EnrollmentSummary v-if="student?.overview" :overview="student.overview" />
 		<div class="flex flex-col rounded-[12px] bg-surface-gray-1">
 			<button
 				type="button"
@@ -354,6 +355,7 @@
 <script setup lang="ts">
 import { Badge, createResource, toast } from 'frappe-ui'
 import { computed, ref, watch } from 'vue'
+import EnrollmentSummary from '@/components/Dashboard/EnrollmentSummary.vue'
 import StudentSheetLayout from '@/components/Dashboard/StudentSheetLayout.vue'
 import { TRACK_LABELS, TRACK_THEMES } from '@/utils/dashboard/filters'
 import {

@@ -15,6 +15,7 @@
 		@removed="emit('unenrolled')"
 		@retry="load"
 	>
+		<EnrollmentSummary v-if="student?.overview" :overview="student.overview" />
 		<div class="flex flex-col rounded-[12px] bg-surface-gray-1">
 			<button
 				type="button"
@@ -240,6 +241,7 @@ import { certificateUrl } from '@/utils/certificate'
 import type { BadgeProps } from 'frappe-ui'
 import { computed, ref, watch } from 'vue'
 import StudentSheetLayout from '@/components/Dashboard/StudentSheetLayout.vue'
+import EnrollmentSummary from '@/components/Dashboard/EnrollmentSummary.vue'
 import { STAGE_LABELS } from '@/utils/dashboard/filters'
 import {
 	sheetAssessments,

@@ -189,6 +189,7 @@ export interface CourseStudentActivity {
 }
 
 export type CourseStudentDetail = CourseStudentRow & {
+	overview?: import('./learner').LearnerOverview
 	inactive: boolean
 	chapters: StudentOutlineChapter[]
 	up_next:
