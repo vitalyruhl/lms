@@ -10,7 +10,7 @@ vi.mock('frappe-ui', () => ({
 
 const show = () => mount(EnrollmentAssignment, {
 	props: { assignment: 'row1' },
-	global: { mocks: { __: globalThis.__ } },
+	global: { mocks: { __: (text: string) => text } },
 })
 const ok = () => Response.json({
 	message: { learner: 'Sample learner', batch: 'Group A', courses: ['One'] },

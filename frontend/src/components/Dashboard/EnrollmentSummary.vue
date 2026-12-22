@@ -1,6 +1,6 @@
 <template>
 	<section
-		class="space-y-2 rounded-lg border border-outline-gray-2 p-4 text-sm"
+		class="space-y-2 rounded-6 border border-outline-gray-2 p-4 text-sm"
 		:aria-label="__('Enrollment')"
 	>
 		<div class="flex flex-wrap items-center justify-between gap-2">

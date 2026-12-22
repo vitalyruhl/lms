@@ -8,7 +8,7 @@
 			{{ __('This enrollment assignment is no longer available. Contact your administrator.') }}
 		</p>
 		<section v-else-if="preview" class="space-y-5">
-			<div class="space-y-4 rounded-lg border border-outline-gray-2 p-5">
+			<div class="space-y-4 rounded-6 border border-outline-gray-2 p-5">
 				<div>
 					<h2 class="mb-1 text-sm text-ink-gray-6">{{ __('Learner') }}</h2>
 					<p class="font-medium">{{ preview.learner }}</p>

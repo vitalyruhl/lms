@@ -63,9 +63,16 @@ function mountOverlay(data: Record<string, unknown>) {
 // Added for audit finding #18 on branch fix/batch-unlimited-seats.
 describe('BatchOverlay seat limits', () => {
 	it('offers Register Now on a paid batch with no seat limit', () => {
-		const w = mountOverlay({ paid_batch: 1, seat_count: 0 })
+		const w = mountOverlay({ paid_batch: 1, amount: 25, seat_count: 0 })
 		expect(w.text()).toContain('Register Now')
 		expect(w.text()).not.toContain('Sold Out')
+	})
+
+	it('hides both actions when a paid batch has no visible price', () => {
+		const w = mountOverlay({ paid_batch: 1, seat_count: 0, allow_self_enrollment: 1 })
+		expect(w.text()).not.toContain('Register Now')
+		expect(w.text()).not.toContain('Enroll Now')
+		expect(w.text()).not.toContain('Free')
 	})
 
 	it('offers Enroll Now on a free batch with no seat limit', () => {
